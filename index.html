@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мої програми для Windows 10/11</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --border: rgba(255, 255, 255, 0.1);
+            --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+
+        [data-theme="light"] {
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --border: rgba(0, 0, 0, 0.08);
+            --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Навігація */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+            background: rgba(15, 23, 42, 0.8);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        [data-theme="light"] header {
+            background: rgba(255, 255, 255, 0.85);
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #3b82f6, #10b981);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .theme-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        html {
+            scroll-behavior: smooth; /* плавная прокрутка */
+            scroll-padding-top: 80px; /* значение под высоту шапки */
+        }
+
+        /* Головний блок */
+        .hero {
+            text-align: center;
+            padding: 2rem 1rem 0 1rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 1.15rem;
+        }
+
+        /* Контейнер програм */
+        .container {
+            max-width: 1150px;
+            margin: 2rem auto 2rem;
+            padding: 0 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .app-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out, box-shadow 0.3s;
+        }
+
+        .app-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .app-card:hover {
+            box-shadow: 0 25px 35px -5px rgba(59, 130, 246, 0.15);
+        }
+
+        /* Чергування сторін на великих екранах */
+        .app-card:nth-child(even) .app-image-wrapper {
+            order: 2;
+        }
+
+        .app-image-wrapper {
+            position: relative;
+            background: #090d16;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            cursor: zoom-in;
+            min-height: 300px;
+        }
+
+        .app-image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .app-image-wrapper:hover img {
+            transform: scale(1.03);
+        }
+
+        .zoom-hint {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .app-image-wrapper:hover .zoom-hint {
+            opacity: 1;
+        }
+
+        .app-content {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .badge {
+            display: inline-block;
+            width: fit-content;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+        }
+
+        [data-theme="light"] .badge {
+            color: #2563eb;
+        }
+
+        .app-content h2 {
+            font-size: 2.1rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .app-subtitle {
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .app-content p {
+            color: var(--text-muted);
+            margin-bottom: 1.8rem;
+            font-size: 1rem;
+        }
+
+        .download-btn {
+            display: inline-flex;
+            align-self: flex-end; /* Прижмет кнопку к правому краю карточки */
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            background: var(--accent);
+            color: #fff;
+            text-decoration: none;
+            padding: 0.5rem 1.6rem;
+            border-radius: 12px;
+            font-weight: 600;
+            width: fit-content;
+            box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .download-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        .download-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Модальне вікно для фото */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.88);
+            backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            cursor: zoom-out;
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .modal img {
+            max-width: 95%;
+            max-height: 90vh;
+            border-radius: 12px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Сповіщення про завантаження */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #10b981;
+            color: #fff;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+            transform: translateY(150%);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 999;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+        }
+
+        footer {
+            text-align: center;
+            padding: 1rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        .mobile-break { display: none; }
+        
+        @media (max-width: 768px) {
+            .mobile-break { display: inline; }
+        }
+      
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @media (max-width: 860px) {
+            .app-card {
+                grid-template-columns: 1fr;
+            }
+            .app-card:nth-child(even) .app-image-wrapper {
+                order: 0;
+            }
+            .nav-links a {
+                display: none;
+            }
+            .hero h1 {
+                font-size: 2.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">SoftCollection</div>
+        <nav class="nav-links">
+            <a href="#photostop">Photostop</a>
+            <a href="#heic">HEIC Viewer</a>
+            <a href="#youtube">YouTube Player</a>
+            <a href="#mp3">MP3 Player</a>
+            <button class="theme-btn" id="themeToggle" title="Змінити тему">☀️ / 🌙</button>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>Легкі та швидкі програми для Windows 10/11</h1>
+        <p>Мінімалістичний софт без зайвого навантаження на систему. Просто завантажуй і користуйся.</p>
+    </section>
+
+    <main class="container">       
+        <!-- 1. Photostop -->
+        <article class="app-card" id="photostop">
+            <div class="app-image-wrapper" onclick="openModal('screenshot1.png')">
+                <!-- Замініть src на шлях до першого скріншоту -->
+                <img src="screenshot1.png" alt="Інтерфейс Photostop">
+                <span class="zoom-hint">🔍 Натисніть, щоб збільшити</span>
+            </div>
+            <div class="app-content">
+                <span class="badge">Windows 10 / 11</span>
+                <h2>Photostop</h2>
+                <div class="app-subtitle">Програма для обробки фотографій</div>
+                <p>Містить лише самі необхідні інструменти, які не перевантажують інтерфейс. Забезпечує зручне та швидке застосування функцій. Підтримує систему шарів. Вирізняється найменшим розміром серед усіх аналогів. Філософія програми проста: натиснув одну кнопку - виконалась дія, мало - натиснув ще, забагато - повернув назад.</p>
+                <a href="Photostop.zip" download class="download-btn" onclick="notifyDownload('Photostop.zip')">
+                    ⬇️ Завантажити Photostop.zip
+                </a>
+            </div>
+        </article>
+
+        <!-- 2. HEIC Viewer -->
+        <article class="app-card" id="heic">
+            <div class="app-image-wrapper" onclick="openModal('screenshot2.png')">
+                <!-- Замініть src на шлях до другого скріншоту -->
+                <img src="screenshot2.png" alt="Інтерфейс HEIC Viewer">
+                <span class="zoom-hint">🔍 Натисніть, щоб збільшити</span>
+            </div>
+            <div class="app-content">
+                <span class="badge">Windows 10 / 11</span>
+                <h2>HEIC Viewer</h2>
+                <div class="app-subtitle">Програма для перегляду зображень</div>
+                <p>Відображає такі формати, як HEIC, JPG, PNG, WEBP, GIF, TIFF та інші. Є можливість копіювати фото, обертати, віддзеркалювати по горизонталі, робити чорно-білими, та зберігати у різних форматах.</p>
+                <a href="HEIC_Viewer_Green.zip" download class="download-btn" onclick="notifyDownload('HEIC_Viewer_Green.zip')">
+                    ⬇️ Завантажити HEIC_Viewer_Green.zip
+                </a>
+            </div>
+        </article>
+
+        <!-- 3. YouTube Player -->
+        <article class="app-card" id="youtube">
+            <div class="app-image-wrapper" onclick="openModal('screenshot3.png')">
+                <!-- Замініть src на шлях до третього скріншоту -->
+                <img src="screenshot3.png" alt="Інтерфейс YouTube Player">
+                <span class="zoom-hint">🔍 Натисніть, щоб збільшити</span>
+            </div>
+            <div class="app-content">
+                <span class="badge">Windows 10 / 11</span>
+                <h2>YouTube Player</h2>
+                <div class="app-subtitle">Програма для відтворення відео у форматі MP4</div>
+                <p>При відкритті одного файлу автоматично створюється список усіх відео з цієї папки, що дозволяє або самостійно вибирати потрібне відео, або переглядати їх послідовно одне за одним.</p>
+                <a href="YouTubePlayer.zip" download class="download-btn" onclick="notifyDownload('YouTubePlayer.zip')">
+                    ⬇️ Завантажити YouTubePlayer.zip
+                </a>
+            </div>
+        </article>
+
+        <!-- 4. MP3 Player -->
+        <article class="app-card" id="mp3">
+            <div class="app-image-wrapper" onclick="openModal('screenshot4.png')">
+                <!-- Замініть src на шлях до четвертого скріншоту -->
+                <img src="screenshot4.png" alt="Інтерфейс MP3 Player">
+                <span class="zoom-hint">🔍 Натисніть, щоб збільшити</span>
+            </div>
+            <div class="app-content">
+                <span class="badge">Windows 10 / 11</span>
+                <h2>MP3 Player</h2>
+                <div class="app-subtitle">Простий та зручний MP3-плеєр</div>
+                <p>Дозволяє насолоджуватися улюбленою музикою без зайвих налаштувань. Можна створювати власні плейлисти, легко перемикатись між треками та слухати музику без пауз — програма сама подбає про плавний перехід від однієї пісні до іншої.</p>
+                <a href="MP3_Player.zip" download class="download-btn" onclick="notifyDownload('MP3_Player.zip')">
+                    ⬇️ Завантажити MP3 Player.zip
+                </a>
+            </div>
+        </article>
+
+    </main>
+
+    <footer>
+    © 2026 Усі права захищено. <br class="mobile-break"> Розробник: Овсієнко Ігор Михайлович
+</footer>
+
+    <!-- Модальне вікно для збільшення скріншотів -->
+    <div class="modal" id="imageModal" onclick="closeModal()">
+        <img id="modalImg" src="" alt="Збільшене зображення">
+    </div>
+
+    <!-- Спливаюче повідомлення -->
+    <div class="toast" id="toast">Завантаження розпочато...</div>
+
+    <script>
+        // Перемикання теми (світла / темна)
+        const themeToggle = document.getElementById('themeToggle');
+        const htmlEl = document.documentElement;
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = htmlEl.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            htmlEl.setAttribute('data-theme', newTheme);
+        });
+
+        // Анімація появи карток при прокрутці
+        const cards = document.querySelectorAll('.app-card');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.15 });
+
+        cards.forEach(card => observer.observe(card));
+
+        // Модальне вікно для збільшення фото
+        const modal = document.getElementById('imageModal');
+        const modalImg = document.getElementById('modalImg');
+
+        function openModal(imgSrc) {
+            modalImg.src = imgSrc;
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // Спливаюче повідомлення при кліку на завантаження
+        const toast = document.getElementById('toast');
+        let toastTimeout;
+
+        function notifyDownload(fileName) {
+            toast.textContent = `📥 Завантаження файлу: ${fileName}`;
+            toast.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
